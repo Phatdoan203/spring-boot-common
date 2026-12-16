@@ -6,7 +6,7 @@ Xem [hướng dẫn các tính năng của base project](docs/BASE_PROJECT_GUIDE
 
 Xem [cách triển khai CRUD, request/response và luồng chạy](docs/BASE_PROJECT_USAGE.md) để tích hợp thư viện vào một service mẫu.
 
-Để ghim source common trong từng service, xem [tích hợp qua Git submodule và Maven reactor](docs/GIT_SUBMODULE_INTEGRATION.md).
+Để ghim source common trong từng service, xem [tích hợp qua Git submodule và Maven reactor](docs/GIT_SUBMODULE_INTEGRATION.md). Hướng dẫn thực hành đầu-cuối (gắn submodule, viết code kế thừa, build/chạy/test trên H2, sửa common từ trong service, CI): [tích hợp và sử dụng qua submodule](docs/SUBMODULE_QUICKSTART.md).
 
 ## Build và tích hợp
 
