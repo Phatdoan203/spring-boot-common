@@ -1,0 +1,6 @@
+com.phat.common.autoconfigure.configuration.CommonAopAutoConfiguration
+com.phat.common.autoconfigure.configuration.CommonRedisCacheAutoConfiguration
+com.phat.common.autoconfigure.configuration.CommonWebAutoConfiguration
+com.phat.common.autoconfigure.configuration.CommonAsyncAutoConfiguration
+com.phat.common.autoconfigure.configuration.CommonAsyncMetricsAutoConfiguration
+com.phat.common.autoconfigure.configuration.CommonRequestContextAutoConfiguration
