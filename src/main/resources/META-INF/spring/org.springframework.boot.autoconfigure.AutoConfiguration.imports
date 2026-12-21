@@ -4,3 +4,4 @@ com.phat.common.autoconfigure.configuration.CommonWebAutoConfiguration
 com.phat.common.autoconfigure.configuration.CommonAsyncAutoConfiguration
 com.phat.common.autoconfigure.configuration.CommonAsyncMetricsAutoConfiguration
 com.phat.common.autoconfigure.configuration.CommonRequestContextAutoConfiguration
+com.phat.common.autoconfigure.configuration.CommonSchedulingLockAutoConfiguration
