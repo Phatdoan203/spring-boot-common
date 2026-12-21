@@ -27,6 +27,7 @@ Mỗi package trong `src/main/java/com/phat/common/` là một tính năng:
 | `core` | `ErrorCode`, `CommonErrorCode`, exception |
 | `persistence` | `BaseRepository`, JPA/JDBC base, filter động, phân trang |
 | `redis`, `service`, `transaction`, `grpc`, `response`, `properties` | Cache, CRUD service, callback transaction, gRPC client, response DTO, cấu hình |
+| `autoconfigure/.../CommonSchedulingLockAutoConfiguration` | ShedLock JDBC cho `@Scheduled` nhiều instance (`common.scheduling.lock.*`) |
 
 Tài liệu: `README.md` (cách dùng từng tính năng), `docs/BASE_PROJECT_GUIDE.md`, `docs/BASE_PROJECT_USAGE.md`, `docs/GIT_SUBMODULE_INTEGRATION.md` (cơ chế reactor), `docs/SUBMODULE_QUICKSTART.md` (hướng dẫn tích hợp và sử dụng đầu-cuối, kiểm chứng bằng `catalog-service`), `docs/REVIEW_BACKLOG.md` (việc còn tồn đọng). Đặc tả: `SPRING_BOOT_COMMON_V2.md`.
 

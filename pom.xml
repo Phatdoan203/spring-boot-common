@@ -19,6 +19,10 @@
         <java.version>21</java.version>
         <grpc.version>1.71.0</grpc.version>
         <resilience4j.version>2.2.0</resilience4j.version>
+        <!-- 6.x targets Spring 6 / Boot 3; 7.x targets Spring 7. -->
+        <shedlock.version>6.6.0</shedlock.version>
+        <!-- 1.21.4+ is required for Docker Engine 29 (minimum API version). -->
+        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencies>
@@ -32,6 +36,18 @@
             <groupId>io.github.resilience4j</groupId>
             <artifactId>resilience4j-circuitbreaker</artifactId>
             <version>${resilience4j.version}</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>net.javacrumbs.shedlock</groupId>
+            <artifactId>shedlock-spring</artifactId>
+            <version>${shedlock.version}</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>net.javacrumbs.shedlock</groupId>
+            <artifactId>shedlock-provider-jdbc-template</artifactId>
+            <version>${shedlock.version}</version>
             <optional>true</optional>
         </dependency>
         <dependency>
@@ -150,4 +166,16 @@
             </dependencies>
         </profile>
     </profiles>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- Windows JVMs may default to "Asia/Saigon", which PostgreSQL rejects. -->
+                    <argLine>-Duser.timezone=UTC</argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

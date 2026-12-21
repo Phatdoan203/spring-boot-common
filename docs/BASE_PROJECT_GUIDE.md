@@ -18,6 +18,7 @@ Thư viện `com.phat:spring-boot-common:0.1.0-SNAPSHOT` dùng Java 21 và Sprin
 | Transaction | Callback khi commit hoặc rollback, test propagation và transactional event | Transaction manager, transaction boundary và cách xử lý lỗi nghiệp vụ |
 | Async | Pool có tên, truyền context, giới hạn hàng đợi, shutdown và metrics | Cấu hình pool, chọn executor, timeout I/O và cách xử lý khi quá tải |
 | Redis | Cache-aside cho DTO, TTL, namespace và xóa cache sau commit | Kết nối Redis, khóa theo tenant, kiểm tra quyền và chính sách TTL |
+| Scheduling lock | ShedLock JDBC `LockProvider`, `@EnableSchedulerLock`, giờ DB | Bảng `shedlock`, `@EnableScheduling`, `lockAtMostFor` phù hợp từng job |
 
 ## Foundation và HTTP
 
@@ -33,6 +34,7 @@ Chạy `mvn clean verify` để build và test. Chạy `mvn install` để cài 
 | JDBC | `spring-boot-starter-jdbc` và PostgreSQL driver cho adapter hiện có |
 | Redis | `spring-boot-starter-data-redis` và Jackson Databind cùng module Java Time |
 | Async metrics | `spring-boot-starter-actuator` với Micrometer |
+| Scheduling lock | `shedlock-spring`, `shedlock-provider-jdbc-template` 6.x, `spring-boot-starter-jdbc` |
 
 Spring Boot tìm cấu hình của thư viện qua [AutoConfiguration.imports](../src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports). Các cấu hình tích hợp kiểm tra classpath, môi trường servlet hoặc bean cần thiết tùy tính năng. Dùng điểm mở rộng của từng tính năng để cung cấp bean riêng. Ví dụ `AuditEventPublisher`, `CurrentUserProvider`, `CacheService` và `BusinessErrorHttpStatusResolver`.
 
@@ -129,6 +131,10 @@ Khi hết thời hạn shutdown, executor gửi interrupt đến worker và hủ
 | `common.async.enabled` | Tắt | Tạo pool mặc định và các pool cấu hình riêng |
 | `common.cache.redis.enabled` | Tắt | Cần Redis, Jackson và một `StringRedisTemplate` duy nhất hoặc primary |
 | `common.cache.redis.namespace` | Bắt buộc khi bật cache mặc định | Tách key theo service, môi trường và phiên bản DTO |
+| `common.scheduling.lock.enabled` | Tắt | Cần ShedLock, JDBC và đúng một `DataSource`. Tạo `LockProvider` và bật `@EnableSchedulerLock` |
+| `common.scheduling.lock.table-name` | `shedlock` | Định danh SQL, có thể kèm schema |
+| `common.scheduling.lock.default-lock-at-most-for` | `PT10M` | Dùng khi `@SchedulerLock` không khai báo `lockAtMostFor` |
+| `common.scheduling.lock.use-db-time` | Bật | Dùng giờ của DB khi tính thời hạn khóa |
 
 ## Kiểm thử và phạm vi còn mở
 

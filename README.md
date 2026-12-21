@@ -382,6 +382,52 @@ Executor cung cấp số thread active, queue size, completed tasks của pool v
 
 Khi consumer dùng Actuator với Micrometer, các meter `common.async.active`, `common.async.queued`, `common.async.completed` và `common.async.rejected` có tag `executor` theo tên bean. Có thể bind `commonAsyncMeterBinder` trực tiếp nếu ứng dụng tự quản lý registry.
 
+## Khóa job theo lịch giữa nhiều instance (ShedLock)
+
+Dùng khi nhiều instance cùng chạy một `@Scheduled` job và chỉ một instance được chạy mỗi lượt. Thêm dependency và bật cấu hình:
+
+```xml
+<dependency>
+    <groupId>net.javacrumbs.shedlock</groupId>
+    <artifactId>shedlock-spring</artifactId>
+    <version>6.6.0</version>
+</dependency>
+<dependency>
+    <groupId>net.javacrumbs.shedlock</groupId>
+    <artifactId>shedlock-provider-jdbc-template</artifactId>
+    <version>6.6.0</version>
+</dependency>
+```
+
+```yaml
+common:
+  scheduling:
+    lock:
+      enabled: true
+      table-name: shedlock              # mặc định
+      default-lock-at-most-for: PT10M   # mặc định, dùng khi @SchedulerLock không khai báo
+      use-db-time: true                 # mặc định, dùng giờ DB thay vì đồng hồ instance
+```
+
+Khi bật và có đúng một `DataSource`, common bật `@EnableSchedulerLock` và tạo `LockProvider` kiểu `JdbcTemplateLockProvider`. Ứng dụng tự bật `@EnableScheduling` và tạo bảng bằng migration:
+
+```sql
+CREATE TABLE shedlock (
+    name varchar(64) PRIMARY KEY, lock_until timestamp NOT NULL,
+    locked_at timestamp NOT NULL, locked_by varchar(255) NOT NULL);
+```
+
+```java
+@Scheduled(fixedDelayString = "${app.dispatch.delay:PT5S}")
+@SchedulerLock(name = "notification-dispatch", lockAtMostFor = "PT5M")
+public void dispatch() { ... }
+```
+
+- `lockAtMostFor` phải lớn hơn thời gian chạy tối đa của cả lượt. Nếu job chạy lâu hơn, instance khác có thể vào cùng lúc.
+- Khóa chỉ chặn chạy chồng. Nó không đảm bảo exactly-once cho tác dụng bên ngoài (gửi mail, gọi API).
+- `table-name` chỉ nhận định danh SQL, có thể kèm schema. Giá trị khác làm ứng dụng lỗi khi khởi động.
+- Cung cấp bean `LockProvider` riêng để thay provider mặc định.
+
 ## Kiểm thử và hạ tầng local
 
 Chạy `mvn clean verify` để kiểm tra core, AOP, auto-configuration, CRUD, ánh xạ MVC và phân trang. Test JPA dùng mock EntityManager. Test thứ tự transaction dùng transaction manager mô phỏng. `PostgresCrudTest` chạy SQL và rollback JDBC qua Testcontainers khi có Docker, tự bỏ qua khi không có Docker.
